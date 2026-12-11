@@ -223,6 +223,7 @@ sources: (MZ=1, KEYS=1)
 url: (KEYS=1, FIELDS=8)
 file: (KEYS=2, FIELDS=3)
 wfp: (WFP=1, KEYS=1)
+wfp2: (WFP=1, KEYS=1)
 ```
 
 Set `KEY_SIZE=16` in the `GLOBAL` line instead to build an MD5 knowledge base.
