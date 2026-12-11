@@ -290,6 +290,27 @@ test_17_import_files_in_alphabetical_order() {
     rm -rf "$tmpdir" /var/lib/ldb/test_kborder /usr/local/etc/scanoss/ldb/test_kborder.conf /var/log/scanoss/ldb/test_kborder.log
 }
 
+#Collating a table must not leave a .tmp behind for the sectors the table
+#doesn't have: each one was an 80 MB zero-filled map, ~20 GB per table (ldb#75).
+test_19_collate_leaves_no_tmp_for_missing_sectors() {
+    rm -rf /var/lib/ldb/test_kbtmp /usr/local/etc/scanoss/ldb/test_kbtmp.conf /var/log/scanoss/ldb/test_kbtmp.log
+    tmpdir=$(mktemp -d)
+    mkdir -p "$tmpdir/t1"
+    for s in 00 7f ff; do
+        printf '%s00000000000001,record_%s\n' "$s" "$s" > "$tmpdir/t1/$s.csv"
+    done
+    echo "bulk insert test_kbtmp from $tmpdir with (KEYS=1,KEY_SIZE=8,FIELDS=2,FILE_DEL=0,VALIDATE_VERSION=0)" | ../ldb -q
+
+    echo "collate test_kbtmp/t1 max 2048" | ../ldb -q
+
+    assert_equals "0" "$(ls /var/lib/ldb/test_kbtmp/t1 | grep -c '\.tmp$')" "collate left .tmp files for missing sectors"
+    assert_equals "00.ldb 7f.ldb ff.ldb" "$(ls /var/lib/ldb/test_kbtmp/t1 | paste -sd' ')" "collate changed the sectors of the table"
+    result=$(echo "select from test_kbtmp/t1 key 7f00000000000001 csv hex 8" | ../ldb -q)
+    assert_equals "7f00000000000001,record_7f" "$result"
+
+    rm -rf "$tmpdir" /var/lib/ldb/test_kbtmp /usr/local/etc/scanoss/ldb/test_kbtmp.conf /var/log/scanoss/ldb/test_kbtmp.log
+}
+
 setup_suite () {
     echo 'bulk insert test_kb from source_crc64/mined with (KEY_SIZE=8)' | ../ldb
 }
