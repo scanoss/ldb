@@ -1340,6 +1340,7 @@ bool ldb_create_db_config_default(char * dbname)
 					"pivot: (KEYS=2, FIELDS=2, VALIDATE_FIELDS=0)\n"\
 					"semgrep: (KEYS=1, FIELDS=5)\n"\
 					"wfp: (WFP=1, KEYS=1)\n"\
+					"wfp2: (WFP=1, KEYS=1)\n"\
 					"path: (KEYS=1, FIELDS=2)\n"\
 					"metadata: (MZ=1, KEYS=1)\n"\
 					"license_hints: (KEYS=1, FIELDS=6)\n"\
