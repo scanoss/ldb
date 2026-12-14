@@ -13,6 +13,17 @@ test_02_kb_content() {
     assert_equals "38" $(echo "dump keys from test_kb/sources" |../ldb | wc -l) "sources table fails"
 }
 
+#wfp2 (token-aware snippet fingerprints) is imported like wfp: the default config
+#generated for a new KB has a wfp2 line with WFP=1, so the 13-byte records of
+#mined/wfp2 load as a WFP table with no manual .conf edit. Checked right after
+#setup_suite, before later tests import more data into test_kb.
+test_02b_wfp2_table_from_default_config() {
+    assert "grep -qxF 'wfp2: (WFP=1, KEYS=1)' /usr/local/etc/scanoss/ldb/test_kb.conf" "the default config has no wfp2 line"
+    assert_equals "7" $(echo "dump test_kb/wfp2 hex -1" | ../ldb | wc -l) "wfp2 table fails"
+    result=$(echo "dump test_kb/wfp2 hex -1" | ../ldb | grep "^a7000035,")
+    assert_equals "a7000035,4d6edd4eb889a5810b0356de6d4d69bcea893803," "$result" "wfp2 record fails"
+}
+
 test_03_kb_query() {
     result=$(echo "select from test_kb/file key 0000000000000001 csv hex 16" | ../ldb) 
     assert_equals "0000000000000001,ca80efeae39f6de1,test1/file/to/see/if/the/fisrt/record/is/imported0.test" $result "file table query fails"
