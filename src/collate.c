@@ -945,22 +945,27 @@ void ldb_collate(struct ldb_table table, struct ldb_table out_table, int max_rec
 	/* Read each DB sector */
 	do {
 		log_info("Collating Table %s - Reading sector %02x\n", table.table, k0);
-		struct ldb_collate_data collate;
-		
-		if (ldb_collate_init(&collate, table, out_table, max_rec_ln, merge, k0))
+
+		/* Load the sector before ldb_collate_init, which opens the sector's .tmp
+		   output: a sector that doesn't exist is skipped without creating it.
+		   Otherwise every missing sector left an 80 MB zero-filled .tmp behind,
+		   ~20 GB per collated table (ldb#75). */
+		ldb_sector_t sector = ldb_load_sector(table, &k0);
+		if (sector.data)
 		{
-
-			/* Load collate data structure */
-			collate.handler = handler;
-			collate.del_tuples = NULL;
-			ldb_sector_t sector = ldb_load_sector(table, &k0);
-			//skip unexistent sector.
-			if (!sector.data)
-				continue;
-
-			ldb_collate_sector(&collate, k0, &sector);
+			struct ldb_collate_data collate;
+			if (ldb_collate_init(&collate, table, out_table, max_rec_ln, merge, k0))
+			{
+				/* Load collate data structure */
+				collate.handler = handler;
+				collate.del_tuples = NULL;
+				ldb_collate_sector(&collate, k0, &sector);
+			}
+			else
+				free(sector.data);
 		}
-		
+
+		/* A single-sector collate stops here, whether or not the sector exists */
 		if (p_sector >=0)
 			break;
 
