@@ -40,7 +40,7 @@ extern bool ldb_read_failure;
 
 bool ldb_file_exists(char *path);
 bool ldb_dir_exists(char *path);
-bool ldb_locked();
+bool ldb_locked(char * db_name);
 void ldb_error (char *txt);
 void ldb_prepare_dir(char *path);
 void ldb_lock(char * db_table);

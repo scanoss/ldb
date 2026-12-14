@@ -135,7 +135,7 @@ bool mz_list_handler(struct mz_job *job)
 
 	if (strcmp(job->md5, actual))
 	{
-		mz_corrupted(0);
+		mz_corrupted();
 	}
 	else if (!job->check_only)
 	{
@@ -342,7 +342,7 @@ bool mz_extract_handler(struct mz_job *job)
 
 	if (strcmp(job->md5, actual))
 	{
-		mz_corrupted(0);
+		mz_corrupted();
 	}
 	else
 	{
@@ -459,7 +459,7 @@ bool mz_id_exists(uint8_t *mz, uint64_t size, uint8_t *id, int id_ln)
  * @param job mz input job
  * @param mz_parse_handler function pointer to be executed
  */
-void mz_parse(struct mz_job *job, bool (*mz_parse_handler) ())
+void mz_parse(struct mz_job *job, bool (*mz_parse_handler) (struct mz_job *))
 {
 	/* Recurse mz contents */
 	uint64_t ptr = 0;
@@ -776,7 +776,7 @@ void mz_id_fill(char *md5, uint8_t *mz_id, int key_ln)
  * @brief Print corrupted error message
  * 
  */
-void mz_corrupted( )
+void mz_corrupted(void)
 {
 	printf("Corrupted mz file\n");
 	exit(EXIT_FAILURE);
